@@ -31,6 +31,7 @@ const config: Config = {
         'slide-down': 'slideInDown 0.3s ease-out forwards',
         'modal-in': 'fadeScaleIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
         'fade-in': 'fadeIn 0.2s ease-out forwards',
+        'wave': 'sectionWave 0.5s ease-in-out forwards',
       },
       keyframes: {
         errorFlash: {
@@ -48,6 +49,10 @@ const config: Config = {
         fadeIn: {
           from: { opacity: '0' },
           to:   { opacity: '1' },
+        },
+        sectionWave: {
+          '0%, 100%': { transform: 'scale(1)', zIndex: '1' },
+          '50%': { transform: 'scale(1.2)', backgroundColor: '#d1fae5', zIndex: '10', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)' },
         },
       },
     },

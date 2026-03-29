@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/lib/gameContext';
 import SudokuCell from './SudokuCell';
 
@@ -21,6 +22,83 @@ function getBottomBorderClass(row: number): string {
 
 export default function SudokuGrid() {
   const { state, dispatch } = useGame();
+
+  // Track the previous state of the grid specifically to detect exactly *which* 
+  // sections were just completed for targeted visual animations.
+  const previousGrid = useRef(state.userGrid);
+  
+  // Maps cell index -> animation delay string
+  const [animatingCells, setAnimatingCells] = useState<Map<number, string>>(new Map());
+
+  useEffect(() => {
+    // Basic setup / reset sync
+    if (state.userGrid.length === 0 || previousGrid.current.length === 0) {
+      previousGrid.current = state.userGrid;
+      setAnimatingCells(new Map());
+      return;
+    }
+
+    const newAnimations = new Map<number, string>();
+
+    // 1. Detect completed rows
+    for (let r = 0; r < 9; r++) {
+      const oldFull = previousGrid.current[r].every((c) => c !== null);
+      const newFull = state.userGrid[r].every((c) => c !== null);
+      if (!oldFull && newFull) {
+        // Stagger left-to-right
+        for (let c = 0; c < 9; c++) newAnimations.set(r * 9 + c, `${c * 50}ms`);
+      }
+    }
+
+    // 2. Detect completed columns
+    for (let c = 0; c < 9; c++) {
+      let oldFull = true;
+      let newFull = true;
+      for (let r = 0; r < 9; r++) {
+        if (previousGrid.current[r][c] === null) oldFull = false;
+        if (state.userGrid[r][c] === null) newFull = false;
+      }
+      if (!oldFull && newFull) {
+        // Stagger top-to-bottom
+        for (let r = 0; r < 9; r++) newAnimations.set(r * 9 + c, `${r * 50}ms`);
+      }
+    }
+
+    // 3. Detect completed 3x3 boxes
+    for (let br = 0; br < 3; br++) {
+      for (let bc = 0; bc < 3; bc++) {
+        let oldFull = true;
+        let newFull = true;
+        for (let r = br * 3; r < br * 3 + 3; r++) {
+          for (let c = bc * 3; c < bc * 3 + 3; c++) {
+            if (previousGrid.current[r][c] === null) oldFull = false;
+            if (state.userGrid[r][c] === null) newFull = false;
+          }
+        }
+        if (!oldFull && newFull) {
+          // Stagger diagonally from top-left of the 3x3 box
+          for (let r = br * 3; r < br * 3 + 3; r++) {
+            for (let c = bc * 3; c < bc * 3 + 3; c++) {
+              const localR = r % 3;
+              const localC = c % 3;
+              newAnimations.set(r * 9 + c, `${(localR + localC) * 50}ms`);
+            }
+          }
+        }
+      }
+    }
+
+    if (newAnimations.size > 0) {
+      setAnimatingCells(newAnimations);
+      // Clean up the animation classes after the entire staggered wave completes
+      // (longest delay is ~400ms + 500ms animation duration = 900ms)
+      const timer = setTimeout(() => setAnimatingCells(new Map()), 1000);
+      previousGrid.current = state.userGrid;
+      return () => clearTimeout(timer);
+    }
+
+    previousGrid.current = state.userGrid;
+  }, [state.userGrid]);
 
   // Guard: puzzle not yet loaded
   if (!state.puzzle.length) return null;
@@ -83,6 +161,10 @@ export default function SudokuGrid() {
           value !== null &&
           value === selectedValue;
 
+        // Applied wave animation
+        const isAnimating = animatingCells.has(idx);
+        const animDelay = animatingCells.get(idx);
+
         return (
           <div
             key={idx}
@@ -99,6 +181,8 @@ export default function SudokuGrid() {
               isRelated={related}
               isSameNumber={isSameNumber}
               isError={isError}
+              isAnimating={isAnimating}
+              animDelay={animDelay}
               onClick={() =>
                 dispatch({ type: 'SELECT_CELL', row, col })
               }
