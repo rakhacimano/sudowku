@@ -19,6 +19,17 @@ export interface GameState {
   elapsedSeconds: number;
   progressPct: number;
   milestonesShown: MilestoneKey[];
+  score: number;
+}
+
+export interface GameHistoryEntry {
+  id: string;
+  date: string;
+  score: number;
+  difficulty: Difficulty;
+  mistakesMode: MistakesMode;
+  elapsedSeconds: number;
+  mistakeCount: number;
 }
 
 export type GameAction =

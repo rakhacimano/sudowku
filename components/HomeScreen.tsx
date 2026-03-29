@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useGame } from "@/lib/gameContext";
 import { generatePuzzle } from "@/lib/sudoku";
 import type { Difficulty, MistakesMode } from "@/lib/types";
+import ScoreHistoryModal from "./ScoreHistoryModal";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -36,6 +37,21 @@ export default function HomeScreen() {
   const [mistakesMode, setMistakesMode] = useState<MistakesMode>("strict");
   const [isLoading, setIsLoading] = useState(false);
 
+  const [history, setHistory] = useState<any[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+
+  // Load history from localStorage
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("sudoku_history");
+      if (stored) {
+        setHistory(JSON.parse(stored));
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, []);
+
   const handleStart = () => {
     if (isLoading) return;
     setIsLoading(true);
@@ -57,6 +73,10 @@ export default function HomeScreen() {
 
   const toggleMistakesMode = () =>
     setMistakesMode((m) => (m === "strict" ? "zen" : "strict"));
+
+  const topScoreForDifficulty = history
+    .filter((h) => h.difficulty === difficulty)
+    .reduce((max, h) => Math.max(max, h.score), 0);
 
   return (
     <main className="min-h-screen bg-primary-100 flex flex-col items-center justify-center px-5 py-14">
@@ -97,12 +117,19 @@ export default function HomeScreen() {
         className="w-full max-w-sm mb-5"
         aria-labelledby="difficulty-label"
       >
-        <h2
-          id="difficulty-label"
-          className="text-xs font-bold text-primary-800 uppercase tracking-widest mb-3"
-        >
-          Difficulty
-        </h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2
+            id="difficulty-label"
+            className="text-xs font-bold text-primary-800 uppercase tracking-widest"
+          >
+            Difficulty
+          </h2>
+          {topScoreForDifficulty > 0 && (
+            <span className="text-[10px] font-bold text-primary-600 uppercase tracking-widest bg-primary-200 px-2 py-0.5 rounded-full">
+              Best: {topScoreForDifficulty}
+            </span>
+          )}
+        </div>
 
         <div className="grid grid-cols-3 gap-2">
           {DIFFICULTIES.map((d) => {
@@ -195,13 +222,13 @@ export default function HomeScreen() {
         </div>
       </section>
 
-      {/* ── Play button ───────────────────────────────────────────────────── */}
-      <div className="w-full max-w-sm">
+      {/* ── Action Buttons ────────────────────────────────────────────────── */}
+      <div className="w-full max-w-sm flex items-stretch gap-2">
         <button
           onClick={handleStart}
           disabled={isLoading}
           className={[
-            "w-full py-4 rounded-2xl",
+            "flex-1 py-4 rounded-2xl",
             "text-lg font-bold tracking-wide",
             "shadow-md active:scale-95 transition-all duration-150",
             isLoading
@@ -211,7 +238,6 @@ export default function HomeScreen() {
         >
           {isLoading ? (
             <span className="flex items-center justify-center gap-2">
-              {/* Spinner */}
               <svg
                 className="animate-spin w-5 h-5"
                 xmlns="http://www.w3.org/2000/svg"
@@ -240,11 +266,44 @@ export default function HomeScreen() {
           )}
         </button>
 
-        {/* PWA install hint */}
-        <p className="text-xs text-primary-600 text-center mt-6">
-          📲 Add to Home Screen for the best experience
-        </p>
+        <button
+          onClick={() => setShowHistory(true)}
+          aria-label="View Score History"
+          className="
+            w-16 flex items-center justify-center rounded-2xl
+            bg-primary-200 text-primary-800 hover:bg-primary-300
+            shadow-md active:scale-95 transition-all duration-150
+          "
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-6 h-6"
+            aria-hidden="true"
+          >
+            <path d="M3 3v18h18" />
+            <path d="m19 9-5 5-4-4-3 3" />
+          </svg>
+        </button>
       </div>
+      
+      {/* PWA install hint */}
+      <p className="text-xs text-primary-600 text-center mt-6">
+        📲 Add to Home Screen for the best experience
+      </p>
+
+      {/* History Modal */}
+      {showHistory && (
+        <ScoreHistoryModal
+          history={history}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
     </main>
   );
 }

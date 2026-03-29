@@ -21,7 +21,13 @@ const CONFETTI_COLORS = [
   '#c8855a',
 ];
 
-export default function ConfettiEffect() {
+export default function ConfettiEffect({
+  duration = 3000,
+  pieceCount = 220,
+}: {
+  duration?: number;
+  pieceCount?: number;
+} = {}) {
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [isRunning, setIsRunning] = useState(true);
 
@@ -40,11 +46,11 @@ export default function ConfettiEffect() {
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  // Stop generating new pieces after 3 s; component unmounts at 5 s
+  // Stop generating new pieces after duration; component stays mounted so pieces fall naturally
   useEffect(() => {
-    const stopTimer = setTimeout(() => setIsRunning(false), 3000);
+    const stopTimer = setTimeout(() => setIsRunning(false), duration);
     return () => clearTimeout(stopTimer);
-  }, []);
+  }, [duration]);
 
   // Don't render until we have real dimensions
   if (dimensions.width === 0) return null;
@@ -56,7 +62,7 @@ export default function ConfettiEffect() {
       // While isRunning is true new pieces spawn; after that the existing
       // ones drift off the screen naturally
       recycle={isRunning}
-      numberOfPieces={isRunning ? 220 : 0}
+      numberOfPieces={isRunning ? pieceCount : 0}
       gravity={0.18}
       friction={0.995}
       wind={0.005}

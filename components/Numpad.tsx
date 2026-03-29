@@ -30,9 +30,8 @@ export default function Numpad() {
   };
 
   return (
-    <div className="w-full max-w-[340px] mx-auto px-2 no-select">
-      {/* Number grid: 3 × 3 */}
-      <div className="grid grid-cols-3 gap-3 mb-3">
+    <div className="w-full max-w-[480px] mx-auto px-1 sm:px-2 no-select">
+      <div className="flex flex-row items-center justify-between gap-1 sm:gap-1.5 mb-2">
         {NUMBERS.map((num) => {
           const isComplete = numberCounts[num] >= 9;
           return (
@@ -42,10 +41,10 @@ export default function Numpad() {
               disabled={!isPlayable || isComplete}
               aria-label={`Input ${num}`}
               className={[
-                'aspect-square flex items-center justify-center',
-                'rounded-2xl text-2xl font-bold',
+                'flex-1 aspect-[3/4] sm:aspect-square flex items-center justify-center',
+                'rounded-lg sm:rounded-xl text-lg sm:text-2xl font-bold',
                 'transition-all duration-100',
-                'active:scale-90',
+                'active:scale-95',
                 !isPlayable || isComplete
                   ? 'bg-primary-100 text-primary-400 cursor-not-allowed'
                   : 'bg-primary-200 text-primary-900 hover:bg-primary-300 active:bg-primary-400',
@@ -54,8 +53,8 @@ export default function Numpad() {
               {isComplete ? (
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
-                  width="28"
-                  height="28"
+                  width="20"
+                  height="20"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -73,41 +72,41 @@ export default function Numpad() {
             </button>
           );
         })}
-      </div>
 
-      {/* Erase button — full width */}
-      <button
-        onClick={handleErase}
-        disabled={!isPlayable}
-        aria-label="Erase selected cell"
-        className={[
-          'w-full py-4 flex items-center justify-center gap-2',
-          'rounded-2xl text-base font-semibold',
-          'transition-all duration-100',
-          'active:scale-95',
-          isPlayable
-            ? 'bg-primary-300 text-primary-800 hover:bg-primary-400 active:bg-primary-500'
-            : 'bg-primary-100 text-primary-400 cursor-not-allowed',
-        ].join(' ')}
-      >
-        {/* Eraser icon (SVG) */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+        {/* Erase button — appended to the row */}
+        <button
+          onClick={handleErase}
+          disabled={!isPlayable}
+          aria-label="Erase selected cell"
+          className={[
+            'flex-1 aspect-[3/4] sm:aspect-square flex flex-col items-center justify-center gap-0.5',
+            'rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-semibold',
+            'transition-all duration-100 active:scale-95',
+            isPlayable
+              ? 'bg-primary-300 text-primary-800 hover:bg-primary-400 active:bg-primary-500'
+              : 'bg-primary-100 text-primary-400 cursor-not-allowed',
+          ].join(' ')}
         >
-          <path d="M20 20H7L3 16l11-11 6 6-4 4" />
-          <path d="M6.5 17.5l4-4" />
-        </svg>
-        Erase
-      </button>
+          {/* Eraser icon (SVG) */}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="sm:w-5 sm:h-5"
+          >
+            <path d="M20 20H7L3 16l11-11 6 6-4 4" />
+            <path d="M6.5 17.5l4-4" />
+          </svg>
+          <span className="sr-only sm:not-sr-only">Del</span>
+        </button>
+      </div>
     </div>
   );
 }

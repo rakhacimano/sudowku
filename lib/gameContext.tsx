@@ -22,6 +22,56 @@ function calculateProgress(
   return totalEmpty === 0 ? 100 : Math.round((filled / totalEmpty) * 100);
 }
 
+export function getCompletedSectionsCount(grid: (number | null)[][]): number {
+  if (!grid || grid.length === 0) return 0;
+  let count = 0;
+
+  // Check rows
+  for (let r = 0; r < 9; r++) {
+    if (grid[r].every((cell) => cell !== null)) count++;
+  }
+
+  // Check cols
+  for (let c = 0; c < 9; c++) {
+    let colComplete = true;
+    for (let r = 0; r < 9; r++) {
+      if (grid[r][c] === null) {
+        colComplete = false;
+        break;
+      }
+    }
+    if (colComplete) count++;
+  }
+
+  // Check 3x3 boxes
+  for (let br = 0; br < 3; br++) {
+    for (let bc = 0; bc < 3; bc++) {
+      let boxComplete = true;
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (grid[br * 3 + r][bc * 3 + c] === null) {
+            boxComplete = false;
+            break;
+          }
+        }
+        if (!boxComplete) break;
+      }
+      if (boxComplete) count++;
+    }
+  }
+
+  return count;
+}
+
+export const DIFFICULTY_MULTIPLIER: Record<Difficulty, number> = {
+  Beginner: 0.5,
+  Easy: 1,
+  Medium: 1.5,
+  Hard: 2,
+  Expert: 2.5,
+  Master: 3,
+};
+
 // ─── Initial state ────────────────────────────────────────────────────────────
 
 const initialState: GameState = {
@@ -37,6 +87,7 @@ const initialState: GameState = {
   elapsedSeconds: 0,
   progressPct: 0,
   milestonesShown: [],
+  score: 0,
 };
 
 // ─── Reducer ──────────────────────────────────────────────────────────────────
@@ -73,12 +124,20 @@ function reducer(state: GameState, action: GameAction): GameState {
       if (state.userGrid[row][col] !== null) return state;
 
       const isCorrect = state.solution[row][col] === action.num;
+      const multiplier = DIFFICULTY_MULTIPLIER[state.difficulty];
 
       if (isCorrect) {
+        const oldSec = getCompletedSectionsCount(state.userGrid);
+        
         const newUserGrid = state.userGrid.map((r) => [...r]);
         newUserGrid[row][col] = action.num;
 
         const progressPct = calculateProgress(state.puzzle, newUserGrid);
+        const newSec = getCompletedSectionsCount(newUserGrid);
+        
+        // Base points + bonus for finishing a section
+        const secBonus = (newSec > oldSec) ? (newSec - oldSec) * 50 * multiplier : 0;
+        const newScore = state.score + Math.round(10 * multiplier + secBonus);
 
         // Win condition: every cell equals the solution
         const isWon = newUserGrid.every((r, ri) =>
@@ -90,11 +149,12 @@ function reducer(state: GameState, action: GameAction): GameState {
           userGrid: newUserGrid,
           progressPct,
           errorCell: null,
+          score: newScore,
           gameStatus: isWon ? 'won' : 'playing',
         };
       }
 
-      // Wrong number ─ flash the cell, possibly consume a life
+      // Wrong number ─ flash the cell, possibly consume a life, penalize score
       const newMistakeCount =
         state.mistakesMode === 'strict'
           ? state.mistakeCount + 1
@@ -102,11 +162,14 @@ function reducer(state: GameState, action: GameAction): GameState {
 
       const isGameOver =
         state.mistakesMode === 'strict' && newMistakeCount >= 3;
+        
+      const newScore = Math.max(0, state.score - Math.round(5 * multiplier));
 
       return {
         ...state,
         errorCell: [row, col],
         mistakeCount: newMistakeCount,
+        score: newScore,
         gameStatus: isGameOver ? 'gameover' : state.gameStatus,
       };
     }

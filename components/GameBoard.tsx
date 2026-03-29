@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useGame } from "@/lib/gameContext";
+import { useGame, getCompletedSectionsCount } from "@/lib/gameContext";
+import { playSound } from "@/lib/audio";
 import type { MilestoneKey } from "@/lib/types";
 
 import GameHeader from "./GameHeader";
@@ -20,6 +21,10 @@ export default function GameBoard() {
   const { state, dispatch } = useGame();
   const router = useRouter();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  
+  const previousCompletedCount = useRef(-1);
+  const previousMilestones = useRef(state.milestonesShown.length);
+  const [sectionConfettiKey, setSectionConfettiKey] = useState(0);
 
   // ── Redirect to home if no game is in progress ───────────────────────────
   useEffect(() => {
@@ -76,6 +81,45 @@ export default function GameBoard() {
       }
     }
   }, [state.progressPct, state.gameStatus, state.milestonesShown, dispatch]);
+
+  // ── Section completion detection ─────────────────────────────────────────
+  // Watch for any newly completed row, col, or 3x3 box
+  useEffect(() => {
+    if (state.gameStatus === "playing" && state.userGrid.length > 0) {
+      const currentCount = getCompletedSectionsCount(state.userGrid);
+      
+      if (previousCompletedCount.current === -1) {
+        // First time reading grid sizes for this game
+        previousCompletedCount.current = currentCount;
+      } else if (currentCount > previousCompletedCount.current) {
+        // A section was just completed! Trigger short confetti pop & sound
+        playSound("section");
+        setSectionConfettiKey(Date.now());
+        previousCompletedCount.current = currentCount;
+      }
+    } else if (state.gameStatus === "idle") {
+      // Reset tracker when game ends or resets
+      previousCompletedCount.current = -1;
+    }
+  }, [state.userGrid, state.gameStatus]);
+
+  // ── Audio detection ──────────────────────────────────────────────────
+  // Watch for error state changes to play buzz
+  useEffect(() => {
+    if (state.errorCell) {
+      playSound("wrong");
+    }
+  }, [state.errorCell]);
+
+  // Watch for milestones to play a grand chord
+  useEffect(() => {
+    if (state.milestonesShown.length > previousMilestones.current) {
+      playSound("milestone");
+      previousMilestones.current = state.milestonesShown.length;
+    } else if (state.milestonesShown.length === 0) {
+      previousMilestones.current = 0;
+    }
+  }, [state.milestonesShown]);
 
   // ── Don't render until the game is ready ────────────────────────────────
   if (state.gameStatus === "idle") return null;
@@ -141,6 +185,11 @@ export default function GameBoard() {
           <ConfettiEffect />
           <WinModal />
         </>
+      )}
+
+      {/* Section completion short burst */}
+      {sectionConfettiKey > 0 && !isWon && (
+        <ConfettiEffect key={`section-${sectionConfettiKey}`} duration={1500} pieceCount={90} />
       )}
 
       {/* Game-over state */}

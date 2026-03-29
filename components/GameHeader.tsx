@@ -167,11 +167,19 @@ export default function GameHeader() {
       {/* Left: back */}
       <BackButton onPress={handleBack} />
 
-      {/* Centre: difficulty label + timer */}
+      {/* Centre: difficulty label + score + timer */}
       <div className="flex flex-col items-center">
-        <span className="text-[10px] font-bold text-primary-800 uppercase tracking-widest leading-none mb-0.5">
-          {state.difficulty}
-        </span>
+        <div className="flex items-center gap-1.5 mb-1">
+          <span className="text-[10px] font-bold text-primary-800 uppercase tracking-widest leading-none">
+            {state.difficulty}
+          </span>
+          <span className="text-[10px] font-bold text-primary-400 leading-none">
+            •
+          </span>
+          <span className="text-[10px] font-bold text-primary-800 uppercase tracking-widest leading-none">
+            {state.score} PTS
+          </span>
+        </div>
         <span
           className={`
             text-2xl font-bold tabular-nums leading-none tracking-tight

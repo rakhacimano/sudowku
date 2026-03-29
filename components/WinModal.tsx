@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useGame } from "@/lib/gameContext";
+import type { GameHistoryEntry } from "@/lib/types";
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60)
@@ -24,6 +26,33 @@ export default function WinModal() {
   const { state, dispatch } = useGame();
   const router = useRouter();
 
+  // Save score to history once when the modal mounts
+  useEffect(() => {
+    try {
+      const historyStr = localStorage.getItem("sudoku_history");
+      const history: GameHistoryEntry[] = historyStr ? JSON.parse(historyStr) : [];
+      
+      const entry: GameHistoryEntry = {
+        id: Math.random().toString(36).substring(2, 9),
+        date: new Date().toISOString(),
+        score: state.score,
+        difficulty: state.difficulty,
+        mistakesMode: state.mistakesMode,
+        elapsedSeconds: state.elapsedSeconds,
+        mistakeCount: state.mistakeCount,
+      };
+      
+      history.push(entry);
+      // Sort highest score first
+      history.sort((a, b) => b.score - a.score);
+      // Keep only top 50
+      localStorage.setItem("sudoku_history", JSON.stringify(history.slice(0, 50)));
+    } catch (err) {
+      console.error("Failed to save score:", err);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handlePlayAgain = () => {
     dispatch({ type: "RESET" });
     router.push("/");
@@ -42,7 +71,7 @@ export default function WinModal() {
         {/* Top accent bar */}
         <div className="h-1.5 w-full bg-gradient-to-r from-primary-400 via-primary-600 to-primary-800" />
 
-        <div className="px-7 pt-8 pb-7 flex flex-col items-center text-center">
+        <div className="px-5 sm:px-7 pt-8 pb-7 flex flex-col items-center text-center">
           {/* Trophy / celebration graphic */}
           <div className="w-20 h-20 rounded-3xl bg-primary-100 flex items-center justify-center mb-5 shadow-inner text-4xl select-none">
             🎉
@@ -57,24 +86,34 @@ export default function WinModal() {
           </p>
 
           {/* Stats row */}
-          <div className="w-full grid grid-cols-2 gap-3 mb-7">
+          <div className="w-full grid grid-cols-3 gap-2 mb-7">
+            {/* Score card */}
+            <div className="bg-primary-100 rounded-2xl px-2 py-4 flex flex-col items-center justify-center gap-1">
+              <span className="text-[10px] font-semibold text-primary-800 uppercase tracking-wider">
+                Score
+              </span>
+              <span className="text-2xl font-bold text-primary-900 tabular-nums leading-none">
+                {state.score}
+              </span>
+            </div>
+
             {/* Time card */}
-            <div className="bg-primary-100 rounded-2xl px-4 py-4 flex flex-col items-center gap-1">
-              <span className="text-xs font-semibold text-primary-800 uppercase tracking-wider">
+            <div className="bg-primary-100 rounded-2xl px-2 py-4 flex flex-col items-center justify-center gap-1">
+              <span className="text-[10px] font-semibold text-primary-800 uppercase tracking-wider">
                 Time
               </span>
-              <span className="text-3xl font-bold text-primary-900 tabular-nums leading-none">
+              <span className="text-2xl font-bold text-primary-900 tabular-nums leading-none mt-0.5">
                 {formatTime(state.elapsedSeconds)}
               </span>
             </div>
 
             {/* Difficulty card */}
-            <div className="bg-primary-100 rounded-2xl px-4 py-4 flex flex-col items-center gap-1">
-              <span className="text-xs font-semibold text-primary-800 uppercase tracking-wider">
-                Difficulty
+            <div className="bg-primary-100 rounded-2xl px-2 py-4 flex flex-col items-center justify-center gap-1">
+              <span className="text-[10px] font-semibold text-primary-800 uppercase tracking-wider">
+                Diff
               </span>
-              <span className="text-lg font-bold text-primary-900 leading-none mt-0.5">
-                {emoji} {state.difficulty}
+              <span className="text-lg font-bold text-primary-900 leading-none mt-1">
+                {emoji}
               </span>
             </div>
           </div>
