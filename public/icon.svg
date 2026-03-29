@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Dark warm background with rounded corners -->
+  <rect width="100" height="100" rx="18" fill="#27231e"/>
+
+  <!-- Row 1 -->
+  <rect x="8"  y="8"  width="26" height="26" rx="4" fill="#514b43"/>
+  <rect x="37" y="8"  width="26" height="26" rx="4" fill="#7f776d"/>
+  <rect x="66" y="8"  width="26" height="26" rx="4" fill="#514b43"/>
+
+  <!-- Row 2 -->
+  <rect x="8"  y="37" width="26" height="26" rx="4" fill="#7f776d"/>
+  <rect x="37" y="37" width="26" height="26" rx="4" fill="#b0a69a"/>
+  <rect x="66" y="37" width="26" height="26" rx="4" fill="#7f776d"/>
+
+  <!-- Row 3 -->
+  <rect x="8"  y="66" width="26" height="26" rx="4" fill="#514b43"/>
+  <rect x="37" y="66" width="26" height="26" rx="4" fill="#7f776d"/>
+  <rect x="66" y="66" width="26" height="26" rx="4" fill="#514b43"/>
+</svg>

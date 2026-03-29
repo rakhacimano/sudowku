@@ -1,0 +1,82 @@
+'use client';
+
+import { useGame } from '@/lib/gameContext';
+
+const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+export default function Numpad() {
+  const { state, dispatch } = useGame();
+
+  const isPlayable = state.gameStatus === 'playing';
+
+  const handleNumber = (num: number) => {
+    if (!isPlayable) return;
+    dispatch({ type: 'INPUT_NUMBER', num });
+  };
+
+  const handleErase = () => {
+    if (!isPlayable) return;
+    dispatch({ type: 'ERASE' });
+  };
+
+  return (
+    <div className="w-full max-w-[340px] mx-auto px-2 no-select">
+      {/* Number grid: 3 × 3 */}
+      <div className="grid grid-cols-3 gap-3 mb-3">
+        {NUMBERS.map((num) => (
+          <button
+            key={num}
+            onClick={() => handleNumber(num)}
+            disabled={!isPlayable}
+            aria-label={`Input ${num}`}
+            className={[
+              'aspect-square flex items-center justify-center',
+              'rounded-2xl text-2xl font-bold',
+              'transition-all duration-100',
+              'active:scale-90',
+              isPlayable
+                ? 'bg-primary-200 text-primary-900 hover:bg-primary-300 active:bg-primary-400'
+                : 'bg-primary-100 text-primary-400 cursor-not-allowed',
+            ].join(' ')}
+          >
+            {num}
+          </button>
+        ))}
+      </div>
+
+      {/* Erase button — full width */}
+      <button
+        onClick={handleErase}
+        disabled={!isPlayable}
+        aria-label="Erase selected cell"
+        className={[
+          'w-full py-4 flex items-center justify-center gap-2',
+          'rounded-2xl text-base font-semibold',
+          'transition-all duration-100',
+          'active:scale-95',
+          isPlayable
+            ? 'bg-primary-300 text-primary-800 hover:bg-primary-400 active:bg-primary-500'
+            : 'bg-primary-100 text-primary-400 cursor-not-allowed',
+        ].join(' ')}
+      >
+        {/* Eraser icon (SVG) */}
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M20 20H7L3 16l11-11 6 6-4 4" />
+          <path d="M6.5 17.5l4-4" />
+        </svg>
+        Erase
+      </button>
+    </div>
+  );
+}
