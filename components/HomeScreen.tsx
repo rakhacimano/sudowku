@@ -161,13 +161,13 @@ export default function HomeScreen() {
               aria-label="Toggle mistake limit"
               onClick={toggleMistakesMode}
               className={[
-                "relative flex-shrink-0 w-12 h-7 rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
+                "relative inline-flex h-7 w-12 flex-shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-700",
                 mistakesMode === "strict" ? "bg-primary-800" : "bg-primary-400",
               ].join(" ")}
             >
               <span
                 className={[
-                  "absolute top-1 w-5 h-5 bg-white rounded-full shadow transition-transform duration-200",
+                  "inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-200",
                   mistakesMode === "strict" ? "translate-x-6" : "translate-x-1",
                 ].join(" ")}
               />
