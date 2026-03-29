@@ -646,6 +646,9 @@ video {
 .mt-10 {
   margin-top: 2.5rem;
 }
+.mb-1\.5 {
+  margin-bottom: 0.375rem;
+}
 .inline-block {
   display: inline-block;
 }
@@ -783,6 +786,9 @@ video {
 }
 .max-w-\[480px\] {
   max-width: 480px;
+}
+.max-w-\[220px\] {
+  max-width: 220px;
 }
 .flex-1 {
   flex: 1 1 0%;
@@ -1187,6 +1193,10 @@ video {
 .py-8 {
   padding-top: 2rem;
   padding-bottom: 2rem;
+}
+.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
 }
 .pb-6 {
   padding-bottom: 1.5rem;
