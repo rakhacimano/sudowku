@@ -9,6 +9,16 @@ export default function Numpad() {
 
   const isPlayable = state.gameStatus === 'playing';
 
+  // Count occurrences of each number in the correct userGrid
+  const numberCounts = new Array(10).fill(0);
+  state.userGrid.forEach((row) => {
+    row.forEach((cell) => {
+      if (cell !== null) {
+        numberCounts[cell]++;
+      }
+    });
+  });
+
   const handleNumber = (num: number) => {
     if (!isPlayable) return;
     dispatch({ type: 'INPUT_NUMBER', num });
@@ -23,25 +33,46 @@ export default function Numpad() {
     <div className="w-full max-w-[340px] mx-auto px-2 no-select">
       {/* Number grid: 3 × 3 */}
       <div className="grid grid-cols-3 gap-3 mb-3">
-        {NUMBERS.map((num) => (
-          <button
-            key={num}
-            onClick={() => handleNumber(num)}
-            disabled={!isPlayable}
-            aria-label={`Input ${num}`}
-            className={[
-              'aspect-square flex items-center justify-center',
-              'rounded-2xl text-2xl font-bold',
-              'transition-all duration-100',
-              'active:scale-90',
-              isPlayable
-                ? 'bg-primary-200 text-primary-900 hover:bg-primary-300 active:bg-primary-400'
-                : 'bg-primary-100 text-primary-400 cursor-not-allowed',
-            ].join(' ')}
-          >
-            {num}
-          </button>
-        ))}
+        {NUMBERS.map((num) => {
+          const isComplete = numberCounts[num] >= 9;
+          return (
+            <button
+              key={num}
+              onClick={() => handleNumber(num)}
+              disabled={!isPlayable || isComplete}
+              aria-label={`Input ${num}`}
+              className={[
+                'aspect-square flex items-center justify-center',
+                'rounded-2xl text-2xl font-bold',
+                'transition-all duration-100',
+                'active:scale-90',
+                !isPlayable || isComplete
+                  ? 'bg-primary-100 text-primary-400 cursor-not-allowed'
+                  : 'bg-primary-200 text-primary-900 hover:bg-primary-300 active:bg-primary-400',
+              ].join(' ')}
+            >
+              {isComplete ? (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="28"
+                  height="28"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                  className="opacity-60"
+                >
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              ) : (
+                num
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Erase button — full width */}

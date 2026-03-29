@@ -565,9 +565,6 @@ video {
 .top-0 {
   top: 0px;
 }
-.top-1 {
-  top: 0.25rem;
-}
 .top-\[72px\] {
   top: 72px;
 }
@@ -1258,6 +1255,9 @@ video {
 }
 .opacity-25 {
   opacity: 0.25;
+}
+.opacity-60 {
+  opacity: 0.6;
 }
 .opacity-75 {
   opacity: 0.75;
